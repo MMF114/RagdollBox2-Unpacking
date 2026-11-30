@@ -26,7 +26,7 @@ apksign {
 }
 
 android {
-    namespace = "com.example.kernelsustyleuikit"
+    namespace = "com.cowcowb.rdb2unpack"
     val isPrBuild = project.findProperty("IS_PR_BUILD")?.toString()?.toBoolean() ?: false
 
     buildTypes {
@@ -73,7 +73,7 @@ android {
     buildToolsVersion = androidBuildToolsVersion
 
     defaultConfig {
-        applicationId = "com.example.kernelsustyleuikit"
+        applicationId = "com.cowcowb.rdb2unpack"
         minSdk = androidMinSdkVersion
         targetSdk = androidTargetSdkVersion
         versionCode = managerVersionCode
@@ -111,7 +111,7 @@ androidComponents {
 
 base {
     archivesName.set(
-        "KernelSUStyleUIKit_v${managerVersionName}_${managerVersionCode}"
+        "RagdollBox2-Unpacking_v${managerVersionName}_${managerVersionCode}"
     )
 }
 

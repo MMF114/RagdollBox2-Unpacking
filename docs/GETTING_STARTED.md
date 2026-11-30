@@ -44,13 +44,13 @@ The debug APK is generated under `app/build/outputs/apk/debug/`.
 | APK name | [app/build.gradle.kts](../app/build.gradle.kts) | The project-name prefix in `base.archivesName` |
 | App icon | [Android resources](../app/src/main/res/) | Replace the launcher assets with your own icon |
 
-Use Android Studio's package refactoring tools to rename `com.example.kernelsustyleuikit` in the main, unit-test, and instrumented-test source sets. Keep the package declarations, imports, namespace, and manifest component names consistent.
+Use Android Studio's package refactoring tools to rename `com.cowcowb.rdb2unpack` in the main, unit-test, and instrumented-test source sets. Keep the package declarations, imports, namespace, and manifest component names consistent.
 
 Replace the README content and screenshots with your own project information. An editable logo is available in [artwork/logo.svg](artwork/logo.svg).
 
 ## Configure Project Links
 
-The Kotlin paths below are relative to [the application source directory](../app/src/main/java/com/example/kernelsustyleuikit/).
+The Kotlin paths below are relative to [the application source directory](../app/src/main/java/com/example/rdb2unpack/).
 
 | Entry | Location |
 | --- | --- |

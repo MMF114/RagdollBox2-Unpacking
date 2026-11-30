@@ -44,13 +44,13 @@ git remote set-url origin https://github.com/YOUR_ACCOUNT/MyApp.git
 | APK 名称 | [app/build.gradle.kts](../app/build.gradle.kts) | `base.archivesName` 中的项目名前缀 |
 | 应用图标 | [Android 资源](../app/src/main/res/) | 替换为自己的应用图标 |
 
-使用 Android Studio 的包名重构工具，在主源码、单元测试和设备测试中将 `com.example.kernelsustyleuikit` 替换为自己的包名。保持包声明、导入、命名空间及 Manifest 组件名称一致。
+使用 Android Studio 的包名重构工具，在主源码、单元测试和设备测试中将 `com.cowcowb.rdb2unpack` 替换为自己的包名。保持包声明、导入、命名空间及 Manifest 组件名称一致。
 
 将 README 和截图替换为自己的项目信息。可编辑的 Logo 源文件位于 [artwork/logo.svg](artwork/logo.svg)。
 
 ## 配置项目链接
 
-下表中的 Kotlin 路径均相对于[应用源码目录](../app/src/main/java/com/example/kernelsustyleuikit/)。
+下表中的 Kotlin 路径均相对于[应用源码目录](../app/src/main/java/com/example/rdb2unpack/)。
 
 | 入口 | 位置 |
 | --- | --- |

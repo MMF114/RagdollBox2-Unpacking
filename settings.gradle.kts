@@ -17,5 +17,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "KernelSUStyleUIKit"
+rootProject.name = "RagdollBox2Unpacking"
 include(":app")
