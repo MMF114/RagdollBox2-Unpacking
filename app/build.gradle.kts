@@ -90,6 +90,11 @@ android {
 
     testOptions {
         unitTests.all {
+            it.testLogging {
+                events("passed", "failed", "skipped")
+                showStandardStreams = true
+                exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+            }
             it.systemProperty("app.resourcesDir", file("src/main/res").absolutePath)
             it.systemProperty("app.localeFilters", androidResources.localeFilters.joinToString(","))
             it.inputs.files(fileTree("src/main/res") { include("values*/strings.xml") })

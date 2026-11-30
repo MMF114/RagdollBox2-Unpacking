@@ -81,7 +81,13 @@ class UnpackEngineTest {
 
         val result = engine.run()
 
-        assertTrue(result.failure ?: "", result.success)
+        println("未加密目录用例：success=${result.success} failure=${result.failure} " +
+            "warnings=${result.warnings} written=${result.filesWritten} " +
+            "failed=${result.failedBlocks} skipped=${result.skippedBlocks}")
+        assertTrue(
+            "success=${result.success} failure=${result.failure} warnings=${result.warnings}",
+            result.success,
+        )
         assertArrayEquals(files[0].second, File(out, "plain.txt").readBytes())
     }
 

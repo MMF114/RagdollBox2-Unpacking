@@ -46,9 +46,14 @@ class KeyHunterTest {
         )
         val header = headerFor(directory, iv, cipher)
 
-        val hit = KeyHunter(MemoryByteSource(elf), header, cipher).hunt()
+        val regions = com.cowcowb.rdb2unpack.unpack.elf.ElfScanner.dataRegions(MemoryByteSource(elf))
+        println("ELF 段： " + regions.joinToString { "${it.name}@${it.fileOffset}+${it.size}" })
+        println("期望密钥偏移：" + (MinimalElf.dataOffsetOf(sections, 2) + 1024))
 
-        requireNotNull(hit) { "应当能在 .data 里找到密钥" }
+        val hit = KeyHunter(MemoryByteSource(elf), header, cipher).hunt()
+        println("hunt 结果：" + hit?.let { "${it.region}@${it.fileOffset}" })
+
+        org.junit.Assert.assertNotNull("应当能在 .data 里找到密钥", hit)
         assertArrayEquals(key, hit.key)
         assertEquals(".data", hit.region)
         assertEquals(
