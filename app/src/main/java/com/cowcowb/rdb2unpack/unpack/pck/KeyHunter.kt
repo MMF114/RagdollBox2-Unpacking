@@ -149,9 +149,12 @@ class KeyHunter(
             ((firstBlock[2].toInt() and 0xFF) shl 16) or
             ((firstBlock[3].toInt() and 0xFF) shl 24)
         if (pathLen < 1 || pathLen > MAX_FIRST_PATH) return false
+        // 路径后面跟着 NUL 填充（v1.4.6）或空格填充（更早的包），两种都放行；
+        // 只拒绝其他控制字符。真正的判定仍然是完整目录的 MD5。
         val probe = minOf(pathLen, AesCfb.BLOCK_SIZE - 4)
         for (i in 4 until 4 + probe) {
             val c = firstBlock[i].toInt() and 0xFF
+            if (c == 0 || c == 0x20) continue
             if (c < 0x20 || c > 0x7E) return false
         }
 

@@ -355,15 +355,19 @@ class UnpackEngine(
                     return
                 }
 
-                val cipherLength = ((plainLength + 15) / 16 * 16).toInt()
-                val cipher = stream.readExactly(cipherLength)
+                val encrypted = targets.any { it.isEncrypted }
+                // 加密块按 16 字节对齐存放；未加密的块就是裸数据，长度完全等于明文长度
+                val bodyLength = if (encrypted) {
+                    ((plainLength + 15) / 16 * 16).toInt()
+                } else {
+                    plainLength.toInt()
+                }
+                val cipher = stream.readExactly(bodyLength)
                 if (cipher == null) {
                     counters.failedBlocks.incrementAndGet()
-                    counters.record("${block.name}: 密文不足 $cipherLength 字节")
+                    counters.record("${block.name}: 数据不足 $bodyLength 字节")
                     return
                 }
-
-                val encrypted = targets.any { it.isEncrypted }
                 val plain = if (encrypted) {
                     AesCfb.decrypt(key, iv, cipher, plainLength.toInt())
                 } else {
