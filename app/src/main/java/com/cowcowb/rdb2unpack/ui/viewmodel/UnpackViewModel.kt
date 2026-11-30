@@ -99,7 +99,7 @@ class UnpackViewModel(application: Application) : AndroidViewModel(application) 
             _uiState.update { it.copy(message = app.getString(R.string.unpack_exporting)) }
             val outcome = withContext(Dispatchers.IO) {
                 runCatching {
-                    ProductExport.exportZip(context, dir, dir.name)
+                    ProductExport.exportZip(app, dir, dir.name)
                 }
             }
             _uiState.update {
