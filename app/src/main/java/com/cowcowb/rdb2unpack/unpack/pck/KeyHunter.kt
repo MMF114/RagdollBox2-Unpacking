@@ -3,6 +3,7 @@ package com.cowcowb.rdb2unpack.unpack.pck
 import com.cowcowb.rdb2unpack.unpack.crypto.AesCfb
 import com.cowcowb.rdb2unpack.unpack.elf.ElfScanner
 import com.cowcowb.rdb2unpack.unpack.io.ByteSource
+import com.cowcowb.rdb2unpack.unpack.io.readFully
 import java.security.MessageDigest
 
 /**

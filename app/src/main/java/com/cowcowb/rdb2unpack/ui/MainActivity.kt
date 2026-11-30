@@ -55,7 +55,7 @@ import com.cowcowb.rdb2unpack.ui.navigation3.Route
 import com.cowcowb.rdb2unpack.ui.navigation3.rememberNavigator
 import com.cowcowb.rdb2unpack.ui.screen.about.AboutScreen
 import com.cowcowb.rdb2unpack.ui.screen.colorpalette.ColorPaletteScreen
-import com.cowcowb.rdb2unpack.ui.screen.home.HomePager
+import com.cowcowb.rdb2unpack.ui.screen.unpack.UnpackPager
 import com.cowcowb.rdb2unpack.ui.screen.permission.PermissionScreen
 import com.cowcowb.rdb2unpack.ui.screen.settings.SettingPager
 import com.cowcowb.rdb2unpack.ui.theme.TemplateTheme
@@ -249,7 +249,7 @@ fun MainScreen(
                 ) { page ->
                     val isCurrentPage = page == settledPage
                     when (page) {
-                        0 -> if (isCurrentPage || contentReady) HomePager(navController, bottomInnerPadding, isCurrentPage)
+                        0 -> if (isCurrentPage || contentReady) UnpackPager(navController, bottomInnerPadding, isCurrentPage)
                         1 -> if (isCurrentPage || contentReady) SettingPager(navController, bottomInnerPadding)
                     }
                 }

@@ -1,6 +1,7 @@
 package com.cowcowb.rdb2unpack.unpack.elf
 
 import com.cowcowb.rdb2unpack.unpack.io.ByteSource
+import com.cowcowb.rdb2unpack.unpack.io.readFully
 import java.io.IOException
 
 /**
