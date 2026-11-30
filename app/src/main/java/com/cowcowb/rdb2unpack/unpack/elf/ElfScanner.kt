@@ -49,7 +49,7 @@ object ElfScanner {
         }
 
         val table = source.copyRange(shoff, shnum.toLong() * shentsize)
-        val names = readSectionNames(source, table, shentsize, shstrndx, is64)
+        val strtab = readSectionNameTable(source, table, shentsize, shstrndx, is64)
 
         val regions = ArrayList<Region>(shnum)
         for (i in 0 until shnum) {
@@ -66,37 +66,34 @@ object ElfScanner {
             // 只认落在文件内的段；有些构建会留出零长度或越界描述符
             if (offset < 0L || offset + size > source.size) continue
 
-            val name = names.getOrNull(nameOffset.toInt()) ?: "section$i"
+            val name = readCString(strtab, nameOffset.toInt()) ?: "section$i"
             regions += Region(name, offset, size)
         }
         return regions
     }
 
-    private fun readSectionNames(
+    /** 段名字符串表本体。段头里的 `sh_name` 是这张表内的字节偏移，不是第几个名字。 */
+    private fun readSectionNameTable(
         source: ByteSource,
         table: ByteArray,
         shentsize: Int,
         shstrndx: Int,
         is64: Boolean,
-    ): List<String> {
-        if (shstrndx <= 0 || shstrndx >= table.size / shentsize) return emptyList()
+    ): ByteArray {
+        if (shstrndx <= 0 || shstrndx >= table.size / shentsize) return ByteArray(0)
         val base = shstrndx * shentsize
         val offset = if (is64) readU64(table, base + 0x18) else readU32(table, base + 0x10)
         val size = if (is64) readU64(table, base + 0x20) else readU32(table, base + 0x14)
-        if (size <= 0L || offset + size > source.size) return emptyList()
-        val raw = source.copyRange(offset, size)
-        val out = ArrayList<String>()
-        var start = 0
-        for (i in raw.indices) {
-            if (raw[i].toInt() == 0) {
-                out += if (i > start) String(raw, start, i - start, Charsets.UTF_8) else ""
-                start = i + 1
-            }
-        }
-        if (start < raw.size) {
-            out += String(raw, start, raw.size - start, Charsets.UTF_8)
-        }
-        return out
+        if (size <= 0L || offset + size > source.size) return ByteArray(0)
+        return source.copyRange(offset, size)
+    }
+
+    private fun readCString(table: ByteArray, offset: Int): String? {
+        if (offset < 0 || offset >= table.size) return null
+        var end = offset
+        while (end < table.size && table[end].toInt() != 0) end++
+        if (end == offset) return null
+        return String(table, offset, end - offset, Charsets.UTF_8)
     }
 
     private data class Quad(val a: Long, val b: Int, val c: Int, val d: Int)

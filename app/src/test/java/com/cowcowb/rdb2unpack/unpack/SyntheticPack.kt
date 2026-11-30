@@ -54,7 +54,7 @@ object SyntheticPack {
         le32(4).copyInto(header, 8)                        // engine major
         le32(7).copyInto(header, 12)
         le32(2).copyInto(header, 16)
-        le32(if (spec.encryptDirectory) 7 else 5).copyInto(header, 0x14)
+        le32(if (spec.encryptDirectory) 7 else 4).copyInto(header, 0x14)
         le64(0x68).copyInto(header, 0x20)
         le32(spec.files.size).copyInto(header, 0x68)
         md5(directoryPlain).copyInto(header, 0x6C)
