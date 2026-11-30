@@ -54,11 +54,12 @@ class KeyHunterTest {
         println("hunt 结果：" + hit?.let { "${it.region}@${it.fileOffset}" })
 
         org.junit.Assert.assertNotNull("应当能在 .data 里找到密钥", hit)
-        assertArrayEquals(key, hit.key)
-        assertEquals(".data", hit.region)
+        val found = requireNotNull(hit) { "应当在 .data 里找到密钥" }
+        assertArrayEquals(key, found.key)
+        assertEquals(".data", found.region)
         assertEquals(
             (MinimalElf.dataOffsetOf(sections, 2) + 1024).toLong(),
-            hit.fileOffset,
+            found.fileOffset,
         )
     }
 
