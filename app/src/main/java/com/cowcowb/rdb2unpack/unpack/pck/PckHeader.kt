@@ -31,7 +31,7 @@ data class PckHeader(
     val directoryCipherLength: Long get() = (directoryLength + 15) / 16 * 16
 
     /** 头部结束位置，也就是目录密文起点。 */
-    val directoryOffset: Long get() = HEADER_SIZE
+    val directoryOffset: Long get() = HEADER_SIZE.toLong()
 
     companion object {
         const val HEADER_SIZE = 0x94

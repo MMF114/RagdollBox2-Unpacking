@@ -187,9 +187,9 @@ class ZipReader(private val source: ByteSource) : Closeable {
         const val DEFAULT_MAX_ENTRY_BYTES = 64L * 1024 * 1024
         private const val BUFFER_SIZE = 64 * 1024
 
-        private const val EOCD_SIGNATURE = 0x06054b50
-        private const val CD_SIGNATURE = 0x02014b50
-        private const val LOCAL_SIGNATURE = 0x04034b50
+        private const val EOCD_SIGNATURE = 0x06054b50L
+        private const val CD_SIGNATURE = 0x02014b50L
+        private const val LOCAL_SIGNATURE = 0x04034b50L
         private const val EOCD_SIZE = 22
         private const val CD_HEADER_SIZE = 46
         private const val LOCAL_HEADER_SIZE = 30

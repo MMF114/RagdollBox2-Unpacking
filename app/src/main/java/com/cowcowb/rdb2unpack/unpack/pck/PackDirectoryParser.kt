@@ -58,7 +58,7 @@ object PackDirectoryParser {
             val offset = readU64(plain, p)
             val size = readU64(plain, p + 8)
             val md5 = plain.copyOfRange(p + 16, p + 32)
-            val flags = readU32(plain, p + 32)
+            val flags = readU32Long(plain, p + 32).toInt()
             p += 36
 
             out += PackEntry(path = path, offset = offset, size = size, md5 = md5, flags = flags)
