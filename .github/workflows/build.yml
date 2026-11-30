@@ -64,6 +64,9 @@ jobs:
           } >> "$HOME/.gradle/gradle.properties"
           keytool -list -keystore "$KS_PATH" -storepass "$KEYSTORE_PASSWORD" | head -5
 
+      - name: Unit tests
+        run: ./gradlew --stacktrace :app:testDebugUnitTest
+
       - name: Assemble release and debug
         run: |
           set -euo pipefail
