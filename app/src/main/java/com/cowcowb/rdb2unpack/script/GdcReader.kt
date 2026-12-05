@@ -120,17 +120,12 @@ object GdcReader {
 
     private fun inflate(compressed: ByteArray, declaredSize: Int): ByteArray {
         val decompressor = ZstdDecompressor()
-        val size = if (declaredSize in 1..MAX_DECOMPRESSED) {
-            declaredSize
-        } else {
-            decompressor.getDecompressedSize(compressed, 0, compressed.size)
-        }
-        if (size <= 0 || size > MAX_DECOMPRESSED) {
-            throw IOException("解压后长度异常：$size")
-        }
-        val out = ByteArray(size)
-        val written = decompressor.decompress(compressed, 0, compressed.size, out, 0, size)
-        return if (written == size) out else out.copyOf(written)
+        // 头部已经写了原始长度，按它分配；异常时退回上限缓冲，由解压器报告真实长度
+        val cap = if (declaredSize in 1..MAX_DECOMPRESSED) declaredSize else MAX_DECOMPRESSED
+        val out = ByteArray(cap)
+        val written = decompressor.decompress(compressed, 0, compressed.size, out, 0, cap)
+        if (written <= 0) throw IOException("解压结果为空")
+        return if (written == cap) out else out.copyOf(written)
     }
 
     /** 返回常量与其结束位置；类型不支持时返回 null。 */

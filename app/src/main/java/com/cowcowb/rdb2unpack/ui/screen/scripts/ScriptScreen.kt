@@ -3,6 +3,7 @@ package com.cowcowb.rdb2unpack.ui.screen.scripts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,7 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,9 +58,6 @@ fun ScriptScreen() {
 
     LaunchedEffect(Unit) { viewModel.loadIfNeeded() }
 
-    var query by rememberSaveable { mutableStateOf("") }
-    var expanded by remember { mutableStateOf<Set<String>>(emptySet()) }
-
     Scaffold(
         topBar = {
             TopAppBar(
@@ -72,51 +70,64 @@ fun ScriptScreen() {
             )
         },
     ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            val result = state.result
-            when {
-                state.loading -> CenterHint("正在扫描脚本…")
-                state.error != null -> CenterHint(state.error!!)
-                result == null -> CenterHint("没有可显示的数据")
-                else -> {
-                    SummaryHeader(result, state.rootName)
-                    OutlinedTextField(
-                        value = query,
-                        onValueChange = { query = it },
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-                        singleLine = true,
-                        label = { Text("搜索脚本名或符号") },
-                    )
-                    val filtered = remember(query, result) {
-                        if (query.isBlank()) {
-                            result.entries
-                        } else {
-                            result.entries.filter { entry ->
-                                entry.path.contains(query, ignoreCase = true) ||
-                                    entry.script.identifiers.any { it.contains(query, ignoreCase = true) }
-                            }
-                        }
-                    }
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        items(filtered, key = { it.path }) { entry ->
-                            ScriptCard(
-                                entry = entry,
-                                expanded = expanded.contains(entry.path),
-                                onToggle = {
-                                    expanded = if (expanded.contains(entry.path)) {
-                                        expanded - entry.path
-                                    } else {
-                                        expanded + entry.path
-                                    }
-                                },
-                            )
-                        }
-                    }
+        val result = state.result
+        val error = state.error
+        when {
+            state.loading -> CenterHint("正在扫描脚本…", padding)
+            error != null -> CenterHint(error, padding)
+            result == null -> CenterHint("没有可显示的数据", padding)
+            else -> ScriptContent(result, state.rootName, padding)
+        }
+    }
+}
+
+@Composable
+private fun ScriptContent(
+    result: ScriptScanner.Result,
+    rootName: String?,
+    padding: androidx.compose.foundation.layout.PaddingValues,
+) {
+    var query by rememberSaveable { mutableStateOf("") }
+    var expanded by remember { mutableStateOf<Set<String>>(emptySet()) }
+
+    Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+        SummaryHeader(result, rootName)
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+            singleLine = true,
+            label = { Text("搜索脚本名或符号") },
+        )
+
+        val filtered = remember(query, result) {
+            if (query.isBlank()) {
+                result.entries
+            } else {
+                result.entries.filter { entry ->
+                    entry.path.contains(query, ignoreCase = true) ||
+                        entry.script.identifiers.any { it.contains(query, ignoreCase = true) }
                 }
+            }
+        }
+
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            items(filtered, key = { it.path }) { entry ->
+                ScriptCard(
+                    entry = entry,
+                    expanded = expanded.contains(entry.path),
+                    onToggle = {
+                        expanded = if (expanded.contains(entry.path)) {
+                            expanded - entry.path
+                        } else {
+                            expanded + entry.path
+                        }
+                    },
+                )
             }
         }
     }
@@ -125,11 +136,13 @@ fun ScriptScreen() {
 @Composable
 private fun SummaryHeader(result: ScriptScanner.Result, rootName: String?) {
     Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-        Text(
-            text = rootName ?: "",
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        if (!rootName.isNullOrBlank()) {
+            Text(
+                text = rootName,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         Text(
             text = "${result.scriptCount} 个脚本 · ${result.identifierCount} 个符号 · " +
                 "${result.totalConstants} 个常量 · ${result.elapsedMs} ms",
@@ -222,9 +235,9 @@ private fun describe(constant: GdcConstant): String = when (constant) {
 }
 
 @Composable
-private fun CenterHint(text: String) {
+private fun CenterHint(text: String, padding: androidx.compose.foundation.layout.PaddingValues) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
+        modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
