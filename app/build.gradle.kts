@@ -44,6 +44,15 @@ android {
         compose = true
     }
 
+    ndkVersion = "27.2.12479018"
+
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
+
     packaging {
         dex {
             useLegacyPackaging = true
@@ -81,6 +90,15 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("boolean", "IS_PR_BUILD", isPrBuild.toString())
+
+        ndk {
+            abiFilters += listOf("arm64-v8a")
+        }
+        externalNativeBuild {
+            cmake {
+                arguments += "-DANDROID_STL=c++_static"
+            }
+        }
     }
 
     lint {
@@ -149,7 +167,7 @@ dependencies {
     implementation(libs.androidx.webkit)
 
     implementation(libs.hiddenapibypass)
-    implementation(libs.aircompressor)
+    testImplementation(libs.aircompressor)
 
     implementation(libs.miuix.ui)
     implementation(libs.miuix.icons)

@@ -1,6 +1,5 @@
 package com.cowcowb.rdb2unpack.script
 
-import io.airlift.compress.zstd.ZstdDecompressor
 import java.io.IOException
 
 /** `.gdc` 里的一个常量。类型码沿用 Godot 的 Variant 枚举。 */
@@ -53,7 +52,15 @@ object GdcReader {
     private const val MAX_DECOMPRESSED = 16 * 1024 * 1024
 
     @Throws(IOException::class)
-    fun parse(bytes: ByteArray): GdcScript {
+    fun parse(bytes: ByteArray): GdcScript =
+        parse(bytes) { src, capacity -> ZstdNative.decompress(src, capacity) }
+
+    /** 解压实现可注入：真机走 zstd 的 native 绑定，JVM 单测走纯 Java 实现。 */
+    @Throws(IOException::class)
+    internal fun parse(
+        bytes: ByteArray,
+        inflate: (ByteArray, Int) -> ByteArray?,
+    ): GdcScript {
         if (bytes.size < HEADER_SIZE) throw IOException("文件太短，不是 GDC：${bytes.size} 字节")
         val magic = readU32(bytes, 0)
         if (magic != MAGIC) {
@@ -67,7 +74,7 @@ object GdcReader {
             inflate(compressed, declaredSize)
         } catch (e: Exception) {
             throw IOException("zstd 解压失败：${e.message}")
-        }
+        } ?: throw IOException("zstd 解压失败（返回空）")
         if (payload.size < 16) throw IOException("解压后数据不足 16 字节")
 
         var p = 0
@@ -118,15 +125,6 @@ object GdcReader {
         )
     }
 
-    private fun inflate(compressed: ByteArray, declaredSize: Int): ByteArray {
-        val decompressor = ZstdDecompressor()
-        // 头部已经写了原始长度，按它分配；异常时退回上限缓冲，由解压器报告真实长度
-        val cap = if (declaredSize in 1..MAX_DECOMPRESSED) declaredSize else MAX_DECOMPRESSED
-        val out = ByteArray(cap)
-        val written = decompressor.decompress(compressed, 0, compressed.size, out, 0, cap)
-        if (written <= 0) throw IOException("解压结果为空")
-        return if (written == cap) out else out.copyOf(written)
-    }
 
     /** 返回常量与其结束位置；类型不支持时返回 null。 */
     private fun readConstant(payload: ByteArray, offset: Int): Pair<GdcConstant, Int>? {

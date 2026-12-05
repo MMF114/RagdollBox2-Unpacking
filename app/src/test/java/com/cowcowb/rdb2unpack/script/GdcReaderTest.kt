@@ -13,9 +13,20 @@ class GdcReaderTest {
     private fun fixture(): ByteArray =
         javaClass.classLoader!!.getResourceAsStream("plugin.gdc")!!.readBytes()
 
+    /** 单测跑在 JVM 上，没有 NDK 产物，用纯 Java 的 zstd 解压代替。 */
+    private val jvmInflater: (ByteArray, Int) -> ByteArray? = { src, capacity ->
+        val decompressor = io.airlift.compress.zstd.ZstdDecompressor()
+        val cap = if (capacity > 0) capacity else 16 * 1024 * 1024
+        val out = ByteArray(cap)
+        val written = decompressor.decompress(src, 0, src.size, out, 0, cap)
+        if (written <= 0) null else if (written == cap) out else out.copyOf(written)
+    }
+
+    private fun parseFixture(): GdcScript = GdcReader.parse(fixture(), jvmInflater)
+
     @Test
     fun `能解出头部与两张表`() {
-        val script = GdcReader.parse(fixture())
+        val script = parseFixture()
 
         assertEquals("字节码版本", 101, script.version)
         assertEquals("标识符 48 个", 48, script.identifiers.size)
@@ -27,7 +38,7 @@ class GdcReaderTest {
 
     @Test
     fun `标识符是 GDScript 真实符号`() {
-        val ids = GdcReader.parse(fixture()).identifiers
+        val ids = parseFixture().identifiers
 
         assertTrue("应当含 @tool 注解", ids.contains("@tool"))
         assertTrue("应当含 EditorPlugin", ids.contains("EditorPlugin"))
@@ -40,7 +51,7 @@ class GdcReaderTest {
 
     @Test
     fun `常量类型与取值都对`() {
-        val c = GdcReader.parse(fixture()).constants
+        val c = parseFixture().constants
 
         assertEquals(GdcConstant.Text("res://addons/rdb2_build/release_run.gd"), c[0])
         assertEquals(GdcConstant.Text("发布版运行"), c[1])
@@ -57,7 +68,7 @@ class GdcReaderTest {
 
     @Test
     fun `字符串常量能被单独取出`() {
-        val strings = GdcReader.parse(fixture()).stringConstants
+        val strings = parseFixture().stringConstants
         assertTrue(strings.any { it.startsWith("res://addons/rdb2_build/") })
         assertTrue(strings.any { it.contains("%s") })
     }
@@ -66,7 +77,7 @@ class GdcReaderTest {
     fun `不是 GDC 的数据要报错而不是硬解`() {
         val bogus = ByteArray(64) { 0x5A }
         try {
-            GdcReader.parse(bogus)
+            GdcReader.parse(bogus, jvmInflater)
             throw AssertionError("应当抛异常")
         } catch (e: java.io.IOException) {
             assertTrue(e.message ?: "", (e.message ?: "").contains("GDSC"))
@@ -78,7 +89,7 @@ class GdcReaderTest {
         val full = fixture()
         for (cut in intArrayOf(4, 12, 200, 900)) {
             try {
-                GdcReader.parse(full.copyOf(cut))
+                GdcReader.parse(full.copyOf(cut), jvmInflater)
             } catch (e: java.io.IOException) {
                 // 预期：明确报错
             }
