@@ -104,7 +104,7 @@
     <string name="unpack_result_failed">Unpack failed</string>
     <string name="unpack_written">%1$d files written</string>
     <string name="unpack_output">Output folder</string>
-    <string name="unpack_elapsed">Took %1$s</string>
+    <string name="unpack_elapsed">Took</string>
     <string name="unpack_export_zip">Export as ZIP</string>
     <string name="unpack_open_folder">Browse files</string>
     <string name="unpack_clear">Clear result</string>

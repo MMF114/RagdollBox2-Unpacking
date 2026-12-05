@@ -355,6 +355,11 @@ class UnpackEngine(
                     return
                 }
 
+                if (targets.all { writtenPaths.contains(it.path) }) {
+                    counters.skippedBlocks.incrementAndGet()
+                    return
+                }
+
                 val encrypted = targets.any { it.isEncrypted }
                 // 加密块按 16 字节对齐存放；未加密的块就是裸数据，长度完全等于明文长度
                 val bodyLength = if (encrypted) {
@@ -385,6 +390,9 @@ class UnpackEngine(
                     if (target.size != plainLength) {
                         counters.record("${target.path}: 目录记录 ${target.size} 字节，实际 $plainLength")
                     }
+                    // 内容相同的文件会共用同一个 md5，也就会有多个数据块指向同一批路径。
+                    // 只有第一次写入才算数：文件数和字节数都按真实落盘算，不按写次数算。
+                    if (!writtenPaths.add(target.path)) continue
                     val file = resolveOutputFile(target.path)
                     if (file == null) {
                         counters.record("${target.path}: 路径不安全，已跳过")
@@ -392,7 +400,6 @@ class UnpackEngine(
                     }
                     file.parentFile?.mkdirs()
                     file.writeBytes(plain)
-                    writtenPaths += target.path
                     counters.filesWritten.incrementAndGet()
                     counters.bytesWritten.addAndGet(plain.size.toLong())
                 }

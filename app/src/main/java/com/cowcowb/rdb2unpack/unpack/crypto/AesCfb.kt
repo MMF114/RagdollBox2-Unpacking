@@ -47,19 +47,26 @@ object AesCfb {
         }
         val cipher = cfbCache.get()!!
         cipher.init(Cipher.DECRYPT_MODE, SecretKeySpec(key, "AES"), IvParameterSpec(iv))
-        val out = cipher.update(cipherText, 0, plainLength)
-        // CFB 是流式模式，通常一次 update 就够；不足时说明 provider 有缓冲，走 doFinal 收尾。
-        return if (out.size == plainLength) out else {
-            val tail = cipher.doFinal()
-            out + tail
-        }.copyOf(plainLength)
+        // 注意：Cipher.update 允许返回 null（输入不足以形成完整块时）。
+        // Android 的 Conscrypt 对 9 字节这种短明文就是这么干的，直接取 .size 会 NPE。
+        val head = cipher.update(cipherText, 0, plainLength) ?: EMPTY
+        val tail = cipher.doFinal() ?: EMPTY
+        val combined = when {
+            tail.isEmpty() -> head
+            head.isEmpty() -> tail
+            else -> head + tail
+        }
+        if (combined.size == plainLength) return combined
+        return combined.copyOf(plainLength)
     }
 
     fun encrypt(key: ByteArray, iv: ByteArray, plain: ByteArray): ByteArray {
         requireKeyIv(key, iv)
         val cipher = cfbCache.get()!!
         cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, "AES"), IvParameterSpec(iv))
-        return cipher.update(plain) + cipher.doFinal()
+        val head = cipher.update(plain) ?: EMPTY
+        val tail = cipher.doFinal() ?: EMPTY
+        return if (head.isEmpty()) tail else head + tail
     }
 
     /**
@@ -79,6 +86,8 @@ object AesCfb {
         }
         return out
     }
+
+    private val EMPTY = ByteArray(0)
 
     private fun requireKeyIv(key: ByteArray, iv: ByteArray) {
         require(key.size == KEY_SIZE) { "密钥必须是 32 字节，实际 ${key.size}" }

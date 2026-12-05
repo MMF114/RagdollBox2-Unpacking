@@ -108,6 +108,24 @@ class UnpackEngineTest {
     }
 
     @Test
+    fun `内容相同的多个文件只按真实落盘计数`() {
+        // 目录里两条记录共用同一个 md5，也就对应两个内容相同的数据块。
+        // 写入次数会是 3 次以上，但文件数和字节数必须按真实文件算。
+        val content = ByteArray(64) { 7 }
+        val files = listOf("a.bin" to content, "b.bin" to content)
+        val apk = SyntheticPack.build(SyntheticPack.Spec(files = files))
+        val (engine, out) = engineFor(apk)
+
+        val result = engine.run()
+
+        assertTrue(result.failure ?: "", result.success)
+        assertEquals("文件数应按唯一路径统计", 2, result.filesWritten)
+        assertEquals("字节数不应因重复块翻倍", 128L, result.bytesWritten)
+        assertArrayEquals(content, File(out, "a.bin").readBytes())
+        assertArrayEquals(content, File(out, "b.bin").readBytes())
+    }
+
+    @Test
     fun `没有资源包时给出明确失败原因`() {
         // 条目名不是任何已知 PCK 形态，模拟"不是 Godot 的 APK"
         val apk = SyntheticPack.build(

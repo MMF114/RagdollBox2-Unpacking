@@ -102,7 +102,7 @@
     <string name="unpack_result_failed">解包失敗</string>
     <string name="unpack_written">已寫出 %1$d 個檔案</string>
     <string name="unpack_output">輸出資料夾</string>
-    <string name="unpack_elapsed">耗時 %1$s</string>
+    <string name="unpack_elapsed">耗時</string>
     <string name="unpack_export_zip">匯出為 ZIP</string>
     <string name="unpack_open_folder">瀏覽檔案</string>
     <string name="unpack_clear">清除結果</string>
