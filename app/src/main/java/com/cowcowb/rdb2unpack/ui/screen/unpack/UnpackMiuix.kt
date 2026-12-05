@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.InstallMobile
 import androidx.compose.material.icons.rounded.CheckCircleOutline
@@ -92,6 +93,7 @@ fun UnpackPagerMiuix(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         SourceCardMiuix(state, actions)
+                        ScriptEntryCardMiuix(actions)
                         state.probe?.let { ProbeCardMiuix(it) }
                         state.message?.let { MessageCardMiuix(it) }
                         StartCardMiuix(state, actions)
@@ -166,6 +168,25 @@ private fun SourceCardMiuix(state: UnpackUiState, actions: UnpackActions) {
                 onClick = actions.onUseInstalled,
             )
         }
+    }
+}
+
+@Composable
+private fun ScriptEntryCardMiuix(actions: UnpackActions) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        ArrowPreference(
+            title = "脚本符号",
+            summary = "浏览已解包资源里的 .gdc 符号与常量",
+            startAction = {
+                Icon(
+                    imageVector = Icons.Default.Code,
+                    modifier = Modifier.padding(end = 6.dp).size(24.dp),
+                    tint = colorScheme.onBackground,
+                    contentDescription = null,
+                )
+            },
+            onClick = actions.onOpenScripts,
+        )
     }
 }
 

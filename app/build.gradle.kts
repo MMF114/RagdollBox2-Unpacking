@@ -149,6 +149,7 @@ dependencies {
     implementation(libs.androidx.webkit)
 
     implementation(libs.hiddenapibypass)
+    implementation(libs.aircompressor)
 
     implementation(libs.miuix.ui)
     implementation(libs.miuix.icons)

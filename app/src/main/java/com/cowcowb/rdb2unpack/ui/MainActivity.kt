@@ -55,6 +55,7 @@ import com.cowcowb.rdb2unpack.ui.navigation3.Route
 import com.cowcowb.rdb2unpack.ui.navigation3.rememberNavigator
 import com.cowcowb.rdb2unpack.ui.screen.about.AboutScreen
 import com.cowcowb.rdb2unpack.ui.screen.colorpalette.ColorPaletteScreen
+import com.cowcowb.rdb2unpack.ui.screen.scripts.ScriptScreen
 import com.cowcowb.rdb2unpack.ui.screen.unpack.UnpackPager
 import com.cowcowb.rdb2unpack.ui.screen.permission.PermissionScreen
 import com.cowcowb.rdb2unpack.ui.screen.settings.SettingPager
@@ -155,6 +156,7 @@ class MainActivity : ComponentActivity() {
                             entry<Route.Main>(swipeDismiss = swipeDismiss) { mainScreenEntry() }
                             entry<Route.About>(swipeDismiss = swipeDismiss) { AboutScreen() }
                             entry<Route.ColorPalette>(swipeDismiss = swipeDismiss) { ColorPaletteScreen() }
+                            entry<Route.Scripts>(swipeDismiss = swipeDismiss) { ScriptScreen() }
                             entry<Route.Permissions>(swipeDismiss = swipeDismiss) { PermissionScreen() }
                             entry<Route.Home>(swipeDismiss = swipeDismiss) { mainScreenEntry() }
                             entry<Route.Settings>(swipeDismiss = swipeDismiss) { mainScreenEntry() }

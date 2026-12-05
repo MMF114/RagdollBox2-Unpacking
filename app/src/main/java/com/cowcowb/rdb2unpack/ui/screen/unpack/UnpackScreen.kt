@@ -10,6 +10,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cowcowb.rdb2unpack.ui.LocalUiMode
 import com.cowcowb.rdb2unpack.ui.UiMode
 import com.cowcowb.rdb2unpack.ui.navigation3.Navigator
+import com.cowcowb.rdb2unpack.ui.navigation3.Route
 import com.cowcowb.rdb2unpack.ui.viewmodel.UnpackViewModel
 
 /**
@@ -40,6 +41,7 @@ fun UnpackPager(
         onClearResult = viewModel::clearResult,
         onExportZip = viewModel::exportZip,
         onOpenDownloads = viewModel::openDownloads,
+        onOpenScripts = { navigator.push(Route.Scripts) },
     )
 
     when (LocalUiMode.current) {
@@ -56,4 +58,5 @@ data class UnpackActions(
     val onClearResult: () -> Unit,
     val onExportZip: () -> Unit,
     val onOpenDownloads: () -> Unit,
+    val onOpenScripts: () -> Unit,
 )

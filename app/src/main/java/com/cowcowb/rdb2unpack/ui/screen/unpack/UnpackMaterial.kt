@@ -20,6 +20,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.InstallMobile
 import androidx.compose.material.icons.filled.Warning
@@ -69,6 +70,7 @@ fun UnpackPagerMaterial(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             SourceCardMaterial(state, actions)
+            ScriptEntryCardMaterial(actions)
             state.probe?.let { ProbeCardMaterial(it) }
             state.message?.let { MessageCardMaterial(it) }
             StartButtonMaterial(state, actions)
@@ -151,6 +153,18 @@ private fun ActionRowMaterial(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+    }
+}
+
+@Composable
+private fun ScriptEntryCardMaterial(actions: UnpackActions) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        ActionRowMaterial(
+            icon = { Icon(Icons.Default.Code, contentDescription = null) },
+            title = "脚本符号",
+            summary = "浏览已解包资源里的 .gdc 符号与常量",
+            onClick = actions.onOpenScripts,
+        )
     }
 }
 
