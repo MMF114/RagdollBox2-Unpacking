@@ -72,16 +72,3 @@ Java_com_cowcowb_rdb2unpack_script_ZstdNative_nativeDecompress(
         JNIEnv *env, jclass, jbyteArray src, jint capacity) {
     return inflate(env, src, capacity);
 }
-
-extern "C" JNIEXPORT jboolean JNICALL
-Java_com_cowcowb_rdb2unpack_script_ZstdNative_nativeIsFrame(
-        JNIEnv *env, jclass, jbyteArray src) {
-    if (src == nullptr) return JNI_FALSE;
-    const jsize len = env->GetArrayLength(src);
-    if (len < 4) return JNI_FALSE;
-    jbyte *buf = env->GetByteArrayElements(src, nullptr);
-    if (buf == nullptr) return JNI_FALSE;
-    const bool ok = ZSTD_isFrame(buf, static_cast<size_t>(len)) != 0;
-    env->ReleaseByteArrayElements(src, buf, JNI_ABORT);
-    return ok ? JNI_TRUE : JNI_FALSE;
-}

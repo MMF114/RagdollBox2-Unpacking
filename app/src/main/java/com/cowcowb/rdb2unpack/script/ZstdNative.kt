@@ -42,14 +42,6 @@ object ZstdNative {
         return nativeDecompress(src, capacity)
     }
 
-    fun isFrame(src: ByteArray): Boolean {
-        if (!ensureLoaded()) return false
-        return nativeIsFrame(src)
-    }
-
     @JvmStatic
     private external fun nativeDecompress(src: ByteArray, capacity: Int): ByteArray?
-
-    @JvmStatic
-    private external fun nativeIsFrame(src: ByteArray): Boolean
 }
