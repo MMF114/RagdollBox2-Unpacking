@@ -30,22 +30,28 @@ jobs:
         run: |
           set -euo pipefail
           ./gdre/gdre_tools --headless --godot-version || true
-          echo "===== bytecode versions ====="
-          ./gdre/gdre_tools --headless --list-bytecode-versions 2>&1 | tail -40 || true
+          echo "===== 最新 25 个版本 ====="
+          ./gdre/gdre_tools --headless --list-bytecode-versions 2>&1 | head -25 || true
+          echo "===== 字节码版本 100/101 ====="
+          ./gdre/gdre_tools --headless --list-bytecode-versions 2>&1 | grep -E "Bytecode version: 10[01]" || echo "没找到"
 
-      - name: Decompile plugin.gdc (auto detect)
+      - name: Resolve 101 commit and decompile
         run: |
           set -euo pipefail
+          VER=$(./gdre/gdre_tools --headless --list-bytecode-versions 2>&1 | grep "Bytecode version: 101" | head -1 | sed -E 's/.*\(([0-9a-f]+) \/.*/\1/')
+          echo "bytecode 101 -> commit [$VER]"
           mkdir -p out_auto
-          ./gdre/gdre_tools --headless --decompile=app/src/test/resources/plugin.gdc --output=out_auto 2>&1 | tail -20 || true
+          if [ -n "$VER" ]; then
+            ./gdre/gdre_tools --headless --decompile=app/src/test/resources/plugin.gdc --bytecode="$VER" --output=out_auto 2>&1 | tail -30 || true
+          fi
           echo "----- 产物 -----"
           find out_auto -type f -exec ls -lh {} \; || true
 
-      - name: Decompile plugin.gdc (force 4.2.1)
+      - name: Decompile with 4.2.1-stable if available
         run: |
           set -euo pipefail
           mkdir -p out_421
-          ./gdre/gdre_tools --headless --decompile=app/src/test/resources/plugin.gdc --bytecode=4.2.1 --output=out_421 2>&1 | tail -20 || true
+          ./gdre/gdre_tools --headless --decompile=app/src/test/resources/plugin.gdc --bytecode=4.2.1-stable --output=out_421 2>&1 | tail -30 || true
           echo "----- 产物 -----"
           find out_421 -type f -exec ls -lh {} \; || true
 
