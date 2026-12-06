@@ -1,0 +1,67 @@
+name: GDRE compatibility test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gdre:
+    name: Decompile sample GDC with GDRE
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch GDRE
+        run: |
+          set -euo pipefail
+          curl -sSL -o gdre.zip "https://github.com/GDRETools/gdsdecomp/releases/download/v2.7.4/GDRE_tools-v2.7.4-linux.zip"
+          ls -lh gdre.zip
+          unzip -q gdre.zip -d gdre
+          find gdre -maxdepth 2 -type f | head -20
+          chmod +x gdre/gdre_tools 2>/dev/null || chmod +x $(find gdre -maxdepth 1 -type f -name 'gdre*')
+
+      - name: Engine and version info
+        run: |
+          set -euo pipefail
+          ./gdre/gdre_tools --headless --godot-version || true
+          echo "===== bytecode versions ====="
+          ./gdre/gdre_tools --headless --list-bytecode-versions 2>&1 | tail -40 || true
+
+      - name: Decompile plugin.gdc (auto detect)
+        run: |
+          set -euo pipefail
+          mkdir -p out_auto
+          ./gdre/gdre_tools --headless --decompile=app/src/test/resources/plugin.gdc --output=out_auto 2>&1 | tail -20 || true
+          echo "----- 产物 -----"
+          find out_auto -type f -exec ls -lh {} \; || true
+
+      - name: Decompile plugin.gdc (force 4.2.1)
+        run: |
+          set -euo pipefail
+          mkdir -p out_421
+          ./gdre/gdre_tools --headless --decompile=app/src/test/resources/plugin.gdc --bytecode=4.2.1 --output=out_421 2>&1 | tail -20 || true
+          echo "----- 产物 -----"
+          find out_421 -type f -exec ls -lh {} \; || true
+
+      - name: Show decompiled source
+        run: |
+          for d in out_auto out_421; do
+            for f in $(find $d -name '*.gd' 2>/dev/null); do
+              echo "########## $f"
+              head -60 "$f"
+              echo
+            done
+          done
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gdre-output
+          path: |
+            out_auto
+            out_421
+          retention-days: 7
