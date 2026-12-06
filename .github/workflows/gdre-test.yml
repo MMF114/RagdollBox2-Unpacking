@@ -22,7 +22,9 @@ jobs:
           ls -lh gdre.zip
           unzip -q gdre.zip -d gdre
           find gdre -maxdepth 2 -type f | head -20
-          chmod +x gdre/gdre_tools 2>/dev/null || chmod +x $(find gdre -maxdepth 1 -type f -name 'gdre*')
+          chmod +x gdre/gdre_tools.x86_64
+          ln -sf gdre_tools.x86_64 gdre/gdre_tools
+          ./gdre/gdre_tools --headless --godot-version || true
 
       - name: Engine and version info
         run: |
