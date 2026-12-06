@@ -2,11 +2,13 @@ package com.cowcowb.rdb2unpack.ui.screen.scripts
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -14,14 +16,18 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -42,12 +48,15 @@ import com.cowcowb.rdb2unpack.script.GdcConstant
 import com.cowcowb.rdb2unpack.script.ScriptScanner
 import com.cowcowb.rdb2unpack.ui.navigation3.LocalNavigator
 import com.cowcowb.rdb2unpack.ui.viewmodel.ScriptViewModel
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
  * 脚本符号浏览。
  *
- * 只做「看」：把每个 `.gdc` 的标识符与常量摊开，配合搜索快速定位名字。
- * 反汇编/反编译是下一步的事，这一页先解决"游戏里有哪些名字"。
+ * 可以切换查看任意一个已解包的版本：out/ 下每个目录都是一个候选。
+ * 选择会记在 SharedPreferences 里，下次进来沿用。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,6 +67,8 @@ fun ScriptScreen() {
 
     LaunchedEffect(Unit) { viewModel.loadIfNeeded() }
 
+    var pickerOpen by remember { mutableStateOf(false) }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -67,30 +78,136 @@ fun ScriptScreen() {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回")
                     }
                 },
+                actions = {
+                    IconButton(onClick = { viewModel.reload() }) {
+                        Icon(Icons.Default.Refresh, contentDescription = "重新扫描")
+                    }
+                },
             )
         },
     ) { padding ->
-        val result = state.result
-        val error = state.error
-        when {
-            state.loading -> CenterHint("正在扫描脚本…", padding)
-            error != null -> CenterHint(error, padding)
-            result == null -> CenterHint("没有可显示的数据", padding)
-            else -> ScriptContent(result, state.rootName, padding)
+        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+            SourceSelector(
+                selected = state.selected,
+                count = state.roots.size,
+                onClick = { pickerOpen = true },
+            )
+
+            Box(modifier = Modifier.fillMaxSize()) {
+                val result = state.result
+                val error = state.error
+                when {
+                    state.loading -> CenterHint("正在扫描脚本…")
+                    error != null -> CenterHint(error)
+                    result == null -> CenterHint("没有可显示的数据")
+                    else -> ScriptContent(result, state.selected?.name)
+                }
+            }
+        }
+    }
+
+    if (pickerOpen) {
+        RootPickerDialog(
+            roots = state.roots,
+            selectedName = state.selected?.name,
+            onDismiss = { pickerOpen = false },
+            onPick = { root ->
+                pickerOpen = false
+                viewModel.selectRoot(root)
+            },
+        )
+    }
+}
+
+@Composable
+private fun SourceSelector(
+    selected: ScriptViewModel.RootInfo?,
+    count: Int,
+    onClick: () -> Unit,
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .clickable(enabled = count > 0, onClick = onClick),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "查看资源",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = selected?.name ?: "没有可选的版本",
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium,
+                )
+            }
+            Text(
+                text = if (count > 0) "$count 个版本" else "",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Icon(Icons.Default.ExpandMore, contentDescription = null)
         }
     }
 }
 
 @Composable
-private fun ScriptContent(
-    result: ScriptScanner.Result,
-    rootName: String?,
-    padding: androidx.compose.foundation.layout.PaddingValues,
+private fun RootPickerDialog(
+    roots: List<ScriptViewModel.RootInfo>,
+    selectedName: String?,
+    onDismiss: () -> Unit,
+    onPick: (ScriptViewModel.RootInfo) -> Unit,
 ) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("选择已解包版本") },
+        text = {
+            LazyColumn(modifier = Modifier.heightIn(max = 420.dp)) {
+                items(roots, key = { it.name }) { root ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onPick(root) }
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(
+                            selected = root.name == selectedName,
+                            onClick = { onPick(root) },
+                        )
+                        Column(modifier = Modifier.weight(1f).padding(start = 4.dp)) {
+                            Text(root.name, style = MaterialTheme.typography.bodyMedium)
+                            Text(
+                                text = "${root.scriptCount} 个脚本 · ${formatTime(root.modified)}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text("关闭") }
+        },
+    )
+}
+
+private fun formatTime(millis: Long): String =
+    if (millis <= 0) "" else SimpleDateFormat("MM-dd HH:mm", Locale.US).format(Date(millis))
+
+@Composable
+private fun ScriptContent(result: ScriptScanner.Result, rootName: String?) {
     var query by rememberSaveable { mutableStateOf("") }
     var expanded by remember { mutableStateOf<Set<String>>(emptySet()) }
 
-    Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+    Column(modifier = Modifier.fillMaxSize()) {
         SummaryHeader(result, rootName)
         OutlinedTextField(
             value = query,
@@ -135,7 +252,7 @@ private fun ScriptContent(
 
 @Composable
 private fun SummaryHeader(result: ScriptScanner.Result, rootName: String?) {
-    Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+    Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
         if (!rootName.isNullOrBlank()) {
             Text(
                 text = rootName,
@@ -235,9 +352,9 @@ private fun describe(constant: GdcConstant): String = when (constant) {
 }
 
 @Composable
-private fun CenterHint(text: String, padding: androidx.compose.foundation.layout.PaddingValues) {
+private fun CenterHint(text: String) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp),
+        modifier = Modifier.fillMaxSize().padding(24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
